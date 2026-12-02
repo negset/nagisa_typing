@@ -61,8 +61,8 @@ pub const Level = enum(u8) {
 pub fn init(gpa: Allocator, io: Io, level: Level, ex_quota: u32) !@This() {
     const data = loader.getData(level);
 
-    const rand_source: Random.IoSource = .{ .io = io };
-    const rand = rand_source.interface();
+    const rnd_src: Random.IoSource = .{ .io = io };
+    const rnd = rnd_src.interface();
 
     var indices = try gpa.alloc(usize, data.len);
     defer gpa.free(indices);
@@ -71,12 +71,13 @@ pub fn init(gpa: Allocator, io: Io, level: Level, ex_quota: u32) !@This() {
         indices[i] = i;
     }
 
-    rand.shuffle(usize, indices);
+    rnd.shuffle(usize, indices);
 
-    const exercises = try gpa.alloc(Exercise, ex_quota);
+    const quota = @min(ex_quota, data.len);
+    const exercises = try gpa.alloc(Exercise, quota);
     errdefer gpa.free(exercises);
 
-    for (indices[0..ex_quota], 0..) |index, i| {
+    for (indices[0..quota], 0..) |index, i| {
         const display = data[index][0];
         const kana = data[index][1];
         exercises[i] = try .init(gpa, display, kana);
