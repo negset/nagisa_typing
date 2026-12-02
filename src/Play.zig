@@ -127,8 +127,23 @@ fn isExerciseTimeout(self: *@This(), io: Io) bool {
     return self.remaining.nanoseconds < 0;
 }
 
-fn isExerciseComplete(self: *@This()) bool {
-    return self.lesson.getExercise().getState().accept;
+fn checkExerciseCompletion(self: *@This()) UpdateExerciseResult {
+    const ex = self.lesson.getExercise();
+    if (ex.getState().accept) {
+        self.completed += 1;
+        return .completed;
+    }
+
+    return .updated;
+}
+
+fn updateFragmentProgress(self: *@This()) void {
+    const ex = self.lesson.getExercise();
+    const len = ex.getState().fragment_len;
+    if (len > 0) {
+        self.incrementCombo();
+        self.updateHighlight(len);
+    }
 }
 
 fn updateExercise(self: *@This(), io: Io) UpdateExerciseResult {
@@ -147,36 +162,26 @@ fn updateExercise(self: *@This(), io: Io) UpdateExerciseResult {
         ex.current_state = next;
         self.onCorrectInput(key);
 
-        const len = ex.getState().fragment_len;
-        if (len > 0) {
-            self.incrementCombo();
-            self.updateHighlight(len);
-        }
+        self.updateFragmentProgress();
 
-        if (self.isExerciseComplete()) {
-            self.completed += 1;
-            return .completed;
-        } else {
-            return .updated;
-        }
+        return self.checkExerciseCompletion();
     }
 
     // Epsilon transition.
     switch (key) {
-        'a', 'i', 'u', 'e', 'o', 'y' => {},
+        'a', 'i', 'u', 'e', 'o', 'y' => {}, // Reject single 'n'.
+
         else => if (ex.getState().transition(0)) |epsilon| {
             if (ex.states[epsilon].transition(key)) |next| {
                 ex.current_state = next;
                 self.onCorrectInput(key);
+
                 self.incrementCombo();
                 self.updateHighlight(ex.states[epsilon].fragment_len);
 
-                if (self.isExerciseComplete()) {
-                    self.completed += 1;
-                    return .completed;
-                } else {
-                    return .updated;
-                }
+                self.updateFragmentProgress();
+
+                return self.checkExerciseCompletion();
             }
         },
     }
