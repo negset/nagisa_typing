@@ -91,6 +91,12 @@ pub fn build(b: *std.Build) !void {
         run_step.dependOn(emrun_step);
 
         b.getInstallStep().dependOn(emcc_step);
+
+        const copy_favicon = b.addInstallFile(
+            b.path("res/icon.png"),
+            "web/favicon.png",
+        );
+        b.getInstallStep().dependOn(&copy_favicon.step);
     } else {
         const exe = b.addExecutable(.{
             .name = "nagisa_typing",
@@ -100,6 +106,10 @@ pub fn build(b: *std.Build) !void {
         if (optimize != .debug) {
             exe.subsystem = .windows;
         }
+
+        exe_mod.addWin32ResourceFile(.{
+            .file = b.path("icon/icon.rc"),
+        });
 
         b.installArtifact(exe);
 

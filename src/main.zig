@@ -68,6 +68,10 @@ pub fn main(init: std.process.Init) !void {
     rl.initWindow(screen_width, screen_height, "渚タイピング");
     defer rl.closeWindow();
 
+    const icon = try rl.loadImage("res/icon.png");
+    defer rl.unloadImage(icon);
+    rl.setWindowIcon(icon);
+
     rl.initAudioDevice();
     defer rl.closeAudioDevice();
 

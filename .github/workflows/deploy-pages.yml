@@ -36,6 +36,7 @@ jobs:
           mv "zig-out/web/${NAME}.js" "web/"
           mv "zig-out/web/${NAME}.wasm" "web/"
           mv "zig-out/web/${NAME}.data" "web/"
+          mv "zig-out/web/favicon.png" "web/"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
