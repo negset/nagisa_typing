@@ -25,7 +25,6 @@ completed: u32 = 0,
 combo: u32 = 0,
 max_combo: u32 = 0,
 combo_bonus: u32 = 0,
-game_over: bool = false,
 
 combo_text: [:0]const u8 = undefined,
 combo_text_buf: [16]u8 = undefined,
@@ -51,6 +50,7 @@ const UpdateExerciseResult = enum {
     updated,
     completed,
     timeout,
+    game_over,
 };
 
 pub fn init(gpa: Allocator) !@This() {
@@ -84,7 +84,6 @@ pub fn enter(
     self.combo = 0;
     self.max_combo = 0;
     self.combo_bonus = 0;
-    self.game_over = false;
     self.combo_alpha = 0;
     self.damage_alpha = 0;
     self.clearTypedKeys();
@@ -149,8 +148,7 @@ fn updateFragmentProgress(self: *@This()) void {
 fn updateExercise(self: *@This(), io: Io) UpdateExerciseResult {
     if (self.isExerciseTimeout(io)) {
         self.combo = 0;
-        if (self.sudden_death) self.game_over = true;
-        return .timeout;
+        return if (self.sudden_death) .game_over else .timeout;
     }
 
     const key: u8 = @intCast(rl.getCharPressed());
@@ -188,17 +186,7 @@ fn updateExercise(self: *@This(), io: Io) UpdateExerciseResult {
 
     self.onIncorrectInput();
     self.combo = 0;
-    if (self.sudden_death) self.game_over = true;
-    return .incorrect_input;
-}
-
-fn goNextExercise(self: *@This()) bool {
-    if (self.lesson.current_exercise < self.lesson.exercises.len - 1) {
-        self.lesson.current_exercise += 1;
-        self.lesson.getExercise().current_state = 0;
-        return true;
-    }
-    return false;
+    return if (self.sudden_death) .game_over else .incorrect_input;
 }
 
 fn incrementCombo(self: *@This()) void {
@@ -253,6 +241,42 @@ fn updateHighlight(self: *@This(), len: usize) void {
     }
 }
 
+fn advanceExercise(self: *@This(), io: Io) Transition {
+    if (self.lesson.hasNextExercise()) {
+        self.lesson.current_exercise += 1;
+        self.lesson.getExercise().current_state = 0;
+        self.clearTypedKeys();
+        self.resetHighlight();
+        self.deadline = .addDuration(.now(io, .awake), .fromMilliseconds(time_limit));
+        return .none;
+    } else {
+        return self.goToResult(io);
+    }
+}
+
+fn goToResult(self: *@This(), io: Io) Transition {
+    const time = Timestamp.untilNow(self.start, io, .awake);
+    var kps: f32 = std.time.ns_per_s;
+    kps *= @floatFromInt(self.correct);
+    kps /= @floatFromInt(time.nanoseconds);
+
+    return .{
+        .to_result = .{
+            .level = self.level,
+            .ex_quota = self.ex_quota,
+            .limit_time = self.limit_time,
+            .sudden_death = self.sudden_death,
+            .correct = self.correct,
+            .miss = self.miss,
+            .completed = self.completed,
+            .max_combo = self.max_combo,
+            .combo_bonus = self.combo_bonus,
+            .time = time,
+            .kps = kps,
+        },
+    };
+}
+
 pub fn update(self: *@This(), io: Io) Transition {
     self.combo_alpha = @max(0.0, self.combo_alpha - rl.getFrameTime() * 2.0);
     self.damage_alpha = @max(0.0, self.damage_alpha - rl.getFrameTime() * 1.0);
@@ -262,48 +286,19 @@ pub fn update(self: *@This(), io: Io) Transition {
         return .to_select;
     }
 
-    switch (self.updateExercise(io)) {
+    return switch (self.updateExercise(io)) {
         .no_input,
         .updated,
-        => return .none,
-
         .incorrect_input,
-        => if (self.game_over) {} else return .none,
+        => .none,
 
         .completed,
         .timeout,
-        => {},
-    }
+        => self.advanceExercise(io),
 
-    if (self.goNextExercise() and !self.game_over) {
-        self.clearTypedKeys();
-        self.resetHighlight();
-        self.deadline = Timestamp.now(io, .awake).addDuration(.fromMilliseconds(time_limit));
-    } else {
-        const time = Timestamp.untilNow(self.start, io, .awake);
-        var kps: f32 = std.time.ns_per_s;
-        kps *= @floatFromInt(self.correct);
-        kps /= @floatFromInt(time.nanoseconds);
-
-        // Go to result scene.
-        return .{
-            .to_result = .{
-                .level = self.level,
-                .ex_quota = self.ex_quota,
-                .limit_time = self.limit_time,
-                .sudden_death = self.sudden_death,
-                .correct = self.correct,
-                .miss = self.miss,
-                .completed = self.completed,
-                .max_combo = self.max_combo,
-                .combo_bonus = self.combo_bonus,
-                .time = time,
-                .kps = kps,
-            },
-        };
-    }
-
-    return .none;
+        .game_over,
+        => self.goToResult(io),
+    };
 }
 
 pub fn draw(self: *@This()) void {

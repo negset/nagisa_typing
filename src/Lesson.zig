@@ -96,3 +96,7 @@ pub fn deinit(self: @This(), gpa: Allocator) void {
 pub fn getExercise(self: @This()) *Exercise {
     return &self.exercises[self.current_exercise];
 }
+
+pub fn hasNextExercise(self: *@This()) bool {
+    return self.current_exercise < self.exercises.len - 1;
+}

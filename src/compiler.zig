@@ -89,7 +89,7 @@ const Entry = struct {
 //
 
 const table = [_]Entry{
-    // あ行
+    // あ
     .{ .codepoint = 0x3041, .keys = &.{ "la", "xa" } },
     .{ .codepoint = 0x3042, .keys = &.{"a"} },
     .{ .codepoint = 0x3043, .keys = &.{ "li", "xi" } },
@@ -106,7 +106,7 @@ const table = [_]Entry{
     .{ .codepoint = 0x3049, .keys = &.{ "lo", "xo" } },
     .{ .codepoint = 0x304a, .keys = &.{"o"} },
 
-    // か行
+    // か
     .{ .codepoint = 0x304b, .keys = &.{ "ka", "ca" } },
     .{ .codepoint = 0x304c, .keys = &.{"ga"} },
     .{ .codepoint = 0x304d, .keys = &.{"ki"} },
@@ -138,7 +138,7 @@ const table = [_]Entry{
     .{ .codepoint = 0x3053, .keys = &.{ "ko", "co" } },
     .{ .codepoint = 0x3054, .keys = &.{"go"} },
 
-    // さ行
+    // さ
     .{ .codepoint = 0x3055, .keys = &.{"sa"} },
     .{ .codepoint = 0x3056, .keys = &.{"za"} },
     .{ .codepoint = 0x3057, .keys = &.{ "si", "ci", "shi" } },
@@ -165,7 +165,7 @@ const table = [_]Entry{
     .{ .codepoint = 0x305d, .keys = &.{"so"} },
     .{ .codepoint = 0x305e, .keys = &.{"zo"} },
 
-    // た行
+    // た
     .{ .codepoint = 0x305f, .keys = &.{"ta"} },
     .{ .codepoint = 0x3060, .keys = &.{"da"} },
     .{ .codepoint = 0x3061, .keys = &.{ "ti", "chi" } },
@@ -212,7 +212,7 @@ const table = [_]Entry{
     .{ .codepoint = 0x3069, .codepoint2 = 0x3047, .keys = &.{"dwe"} },
     .{ .codepoint = 0x3069, .codepoint2 = 0x3049, .keys = &.{"dwo"} },
 
-    // な行
+    // な
     .{ .codepoint = 0x306a, .keys = &.{"na"} },
     .{ .codepoint = 0x306b, .keys = &.{"ni"} },
     .{ .codepoint = 0x306b, .codepoint2 = 0x3043, .keys = &.{"nyi"} },
@@ -224,7 +224,7 @@ const table = [_]Entry{
     .{ .codepoint = 0x306d, .keys = &.{"ne"} },
     .{ .codepoint = 0x306e, .keys = &.{"no"} },
 
-    // は行
+    // は
     .{ .codepoint = 0x306f, .keys = &.{"ha"} },
     .{ .codepoint = 0x3070, .keys = &.{"ba"} },
     .{ .codepoint = 0x3071, .keys = &.{"pa"} },
@@ -264,7 +264,7 @@ const table = [_]Entry{
     .{ .codepoint = 0x307c, .keys = &.{"bo"} },
     .{ .codepoint = 0x307d, .keys = &.{"po"} },
 
-    // ま行
+    // ま
     .{ .codepoint = 0x307e, .keys = &.{"ma"} },
     .{ .codepoint = 0x307f, .keys = &.{"mi"} },
     .{ .codepoint = 0x307f, .codepoint2 = 0x3043, .keys = &.{"myi"} },
@@ -276,7 +276,7 @@ const table = [_]Entry{
     .{ .codepoint = 0x3081, .keys = &.{"me"} },
     .{ .codepoint = 0x3082, .keys = &.{"mo"} },
 
-    // や行
+    // や
     .{ .codepoint = 0x3083, .keys = &.{ "lya", "xya" } },
     .{ .codepoint = 0x3084, .keys = &.{"ya"} },
     .{ .codepoint = 0x3085, .keys = &.{ "lyu", "xyu" } },
@@ -284,7 +284,7 @@ const table = [_]Entry{
     .{ .codepoint = 0x3087, .keys = &.{ "lyo", "xyo" } },
     .{ .codepoint = 0x3088, .keys = &.{"yo"} },
 
-    // ら行
+    // ら
     .{ .codepoint = 0x3089, .keys = &.{"ra"} },
     .{ .codepoint = 0x308a, .keys = &.{"ri"} },
     .{ .codepoint = 0x308a, .codepoint2 = 0x3043, .keys = &.{"ryi"} },
@@ -296,7 +296,7 @@ const table = [_]Entry{
     .{ .codepoint = 0x308c, .keys = &.{"re"} },
     .{ .codepoint = 0x308d, .keys = &.{"ro"} },
 
-    // わ行
+    // わ
     .{ .codepoint = 0x308e, .keys = &.{ "lwa", "xwa" } },
     .{ .codepoint = 0x308f, .keys = &.{"wa"} },
     .{ .codepoint = 0x3092, .keys = &.{"wo"} },
@@ -316,7 +316,7 @@ const table = [_]Entry{
     .{ .codepoint = 0x3095, .keys = &.{ "lka", "xka" } },
     .{ .codepoint = 0x3096, .keys = &.{ "lke", "xke" } },
 
-    // 数字
+    // Numbers
     .{ .codepoint = 0xff10, .keys = &.{"0"} },
     .{ .codepoint = 0xff11, .keys = &.{"1"} },
     .{ .codepoint = 0xff12, .keys = &.{"2"} },
@@ -328,7 +328,7 @@ const table = [_]Entry{
     .{ .codepoint = 0xff18, .keys = &.{"8"} },
     .{ .codepoint = 0xff19, .keys = &.{"9"} },
 
-    // 記号
+    // Symbols
     .{ .codepoint = 0x3001, .keys = &.{","} },
     .{ .codepoint = 0x3002, .keys = &.{"."} },
     .{ .codepoint = 0x300c, .keys = &.{"["} },
